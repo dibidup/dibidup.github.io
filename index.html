@@ -187,6 +187,11 @@ header .wrap{flex-wrap:wrap}
           <p class="desc"><span data-i="b4">x</span></p>
           <div class="meta"><span class="tag on"><span data-i="b11">x</span></span></div>
           <div class="buys"><a class="btn solid buy" href="https://www.amazon.com/dp/B0HP8NTHB8" target="_blank" rel="noopener"><span data-i="b12">x</span></a><a class="btn ghost buy" href="https://www.amazon.co.uk/dp/B0HMX7DY9M" target="_blank" rel="noopener"><span data-i="b13">x</span></a><a class="btn ghost" href="https://dibidup.com/read/" target="_blank" rel="noopener"><span data-i="p3">Open the app</span></a></div><p class="avail"></p></article>
+        <article class="book" data-langs="en"><a class="bcover" href="https://www.amazon.com/dp/B0HTYYFGJ9" target="_blank" rel="noopener"><img src="img/theory-en.jpg" alt="Music Theory and Modern Harmony for Self-Taught Musicians – cover" loading="lazy"></a>
+          <h3>Music Theory and Modern Harmony for Self-Taught Musicians</h3>
+          <p class="desc"><span data-i="b7">x</span></p>
+          <div class="meta"><span class="tag on"><span data-i="b2">x</span></span></div>
+          <div class="buys"><a class="btn solid buy" href="https://www.amazon.com/dp/B0HTYYFGJ9" target="_blank" rel="noopener"><span data-i="b12">x</span></a></div><p class="avail"></p></article>
       </div>
     </div>
   </section>
@@ -272,6 +277,8 @@ function amazonStore() {
 }
   const st = amazonStore(), store = 'Amazon.' + st.dom.slice(7);
   const US_READ = 'B0HP8NTHB8', UK_READ = 'B0HMX7DY9M';
+  // Libros que solo se venden en países de habla inglesa: fuera de ellos, Amazon.com
+  const EN_ONLY = ['B0HTYYFGJ9'], EN_STORES = ['us', 'uk', 'ca', 'au', 'ie'];
   const LAB = {en: d => 'Buy on ' + d, es: d => 'Comprar en ' + d, fr: d => 'Acheter sur ' + d, de: d => 'Bei ' + d + ' kaufen', it: d => 'Acquista su ' + d, pt: d => 'Comprar na ' + d};
   function apply() {
     const l = document.documentElement.lang || 'en';
@@ -279,11 +286,12 @@ function amazonStore() {
       if (!a.dataset.asin) { const m = a.href.match(/\/dp\/([A-Z0-9]{10})/); if (!m) return; a.dataset.asin = m[1]; }
       const asin = a.dataset.asin, read = asin === US_READ || asin === UK_READ;
       const use = read ? ((st.s === 'us' || st.s === 'ca') ? US_READ : UK_READ) : asin;
-      a.href = 'https://www.' + st.dom + '/dp/' + use;
+      const dom = (EN_ONLY.includes(asin) && !EN_STORES.includes(st.s)) ? 'amazon.com' : st.dom;
+      a.href = 'https://www.' + dom + '/dp/' + use;
       if (!a.classList.contains('buy')) return;
       if (read && asin !== use) { a.style.display = 'none'; return; }
       a.style.display = '';
-      (a.querySelector('span') || a).textContent = (LAB[l] || LAB.en)(store);
+      (a.querySelector('span') || a).textContent = (LAB[l] || LAB.en)('Amazon.' + dom.slice(7));
     });
   }
   apply();
